@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Descargar subtítulos auto (yt-dlp)</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; }
+      textarea { width: 100%; height: 3rem; }
+      #output { white-space: pre-wrap; background: #f7f7f7; padding: 12px; border: 1px solid #ddd; margin-top: 12px; height: 300px; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h2>Pegar URL del vídeo de YouTube</h2>
+    <textarea id="url" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+    <br />
+    <button id="go">Obtener subtítulos automáticos</button>
+
+    <h3>Subtítulos (texto)</h3>
+    <div id="output">Aquí aparecerá el texto...</div>
+
+    <script>
+      document.getElementById('go').addEventListener('click', async () => {
+        const url = document.getElementById('url').value.trim();
+        if (!url) return alert('Introduce una URL');
+        document.getElementById('output').textContent = 'Obteniendo...';
+
+        try {
+          const res = await fetch('/fetch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            document.getElementById('output').textContent = data.text || '(no subtitles)';
+          } else {
+            document.getElementById('output').textContent = data.error || 'Error';
+          }
+        } catch (err) {
+          document.getElementById('output').textContent = String(err);
+        }
+      });
+    </script>
+  </body>
+</html>
